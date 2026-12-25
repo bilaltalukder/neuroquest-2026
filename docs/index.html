@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a111b">
+  <meta name="description" content="An auditable EEG methods demonstration of participant leakage in Alzheimer's disease classification.">
+  <title>Honest Brainwaves — EEG leakage, made visible</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Honest Brainwaves home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>Honest<span class="brand-light">Brainwaves</span></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+    <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+      <a href="#question">Question</a>
+      <a href="#experiment">Experiment</a>
+      <a href="#findings">Findings</a>
+      <a href="#methods">Methods</a>
+      <a href="#integrity">Integrity</a>
+    </nav>
+    <a class="header-link" href="https://github.com/bilaltalukder/neuroquest-2026" target="_blank" rel="noopener noreferrer">Project repository <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+    <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> COMPUTATIONAL NEUROSCIENCE · METHODS AUDIT</p>
+        <h1 id="hero-title">Honest<br><span>Brainwaves</span></h1>
+        <p class="hero-subtitle">Exposing the Hidden Risks of Data Leakage in EEG-Based Alzheimer’s Classification.</p>
+        <p class="hero-description">What happens when EEG windows from the same person land in both training and test sets? We compare that setup with participant-held-out validation to show why the split matters.</p>
+        <a class="button button-primary" href="#findings">Explore the findings <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-visual" aria-label="Summary of the two evaluation settings">
+        <div class="visual-top"><span>ONE DATASET · TWO SPLITS</span><span class="visual-index">HB / 26</span></div>
+        <div class="signal-graphic" aria-hidden="true">
+          <span class="signal-label label-train">TRAIN</span><span class="signal-label label-test">TEST</span>
+          <svg viewBox="0 0 530 190" role="img" aria-label="Illustrative EEG trace crossing training and test regions">
+            <path class="gridline" d="M0 30H530M0 70H530M0 110H530M0 150H530"/>
+            <path class="trace trace-back" d="M0 98 C18 98 20 92 32 96 S48 110 58 97 S73 79 84 99 S99 124 110 96 S126 50 138 96 S152 140 164 98 S177 78 190 99 S206 117 218 96 S232 71 245 98 S261 129 274 97 S291 56 302 97 S319 131 330 98 S347 84 360 100 S376 114 387 98 S402 68 415 96 S431 130 443 97 S458 77 470 99 S491 111 504 97 S520 88 530 96"/>
+            <path class="trace trace-front" d="M0 98 C18 98 20 92 32 96 S48 110 58 97 S73 79 84 99 S99 124 110 96 S126 50 138 96 S152 140 164 98 S177 78 190 99 S206 117 218 96 S232 71 245 98 S261 129 274 97 S291 56 302 97 S319 131 330 98 S347 84 360 100 S376 114 387 98 S402 68 415 96 S431 130 443 97 S458 77 470 99 S491 111 504 97 S520 88 530 96"/>
+          </svg>
+          <span class="split-divider" aria-hidden="true"></span>
+        </div>
+        <div class="visual-bottom"><span><b class="legend-dot cyan"></b>PARTICIPANT-OVERLAPPING</span><span><b class="legend-dot lime"></b>PARTICIPANT-HELD-OUT</span></div>
+        <p class="visual-note">Illustrative signal trace · results below use the saved analysis outputs</p>
+      </div>
+      <div class="hero-foot"><span>OPENNEURO DS004504 · VERSION 1.0.8</span><span>65 PARTICIPANTS <b>·</b> 19 EEG CHANNELS</span></div>
+    </section>
+
+    <section class="section-wrap section-block" id="question" aria-labelledby="question-title">
+      <div class="section-heading"><p class="eyebrow">01 / THE QUESTION</p><h2 id="question-title">Can the model recognize<br class="desktop-break"> the person instead of the pattern?</h2></div>
+      <div class="question-grid">
+        <p class="lead-copy">EEG is recorded as a continuous signal, then divided into windows. Windows from one participant share characteristics of that participant and recording.</p>
+        <div class="question-detail"><p>If windows are randomly split, some from the same person can be used for training while other windows from that person are held out for testing. The model has already encountered that participant.</p><p>Participant-grouped validation holds out every window from a person together. It asks the harder, more relevant question: can the model predict a participant it did not train on?</p></div>
+      </div>
+      <div class="split-diagram" aria-label="Illustration of the split strategies">
+        <div class="split-row"><div class="split-name"><span class="split-symbol same">↗</span><strong>Random segment split</strong><small>Same participant in both sets</small></div><div class="participant-chips" aria-hidden="true"><span class="chip train">P01 · train</span><span class="chip test">P01 · test</span><span class="chip train">P02 · train</span><span class="chip test">P02 · test</span><span class="chip train">P03 · train</span><span class="chip test">P03 · test</span></div></div>
+        <div class="split-row"><div class="split-name"><span class="split-symbol apart">→</span><strong>Grouped validation</strong><small>Participants held out as a whole</small></div><div class="participant-chips" aria-hidden="true"><span class="chip train">P01 · train</span><span class="chip train">P02 · train</span><span class="chip train">P03 · train</span><span class="chip held">P04 · test</span><span class="chip held">P05 · test</span><span class="chip held">P06 · test</span></div></div>
+        <p class="diagram-caption">Conceptual illustration of the split logic; not participant-level data.</p>
+      </div>
+    </section>
+
+    <section class="experiment-band" id="experiment" aria-labelledby="experiment-title">
+      <div class="section-wrap section-block">
+        <div class="section-heading"><p class="eyebrow">02 / THE EXPERIMENT</p><h2 id="experiment-title">A fixed protocol.<br>One question at a time.</h2></div>
+        <div class="experiment-grid">
+          <article class="experiment-card"><span class="card-index">01</span><div class="card-icon" aria-hidden="true">◉</div><h3>Participants</h3><p>65 people from the Alzheimer’s disease and healthy-control groups.</p><div class="card-stat"><strong>36</strong><span>AD</span><b>/</b><strong>29</strong><span>HC</span></div></article>
+          <article class="experiment-card"><span class="card-index">02</span><div class="card-icon" aria-hidden="true">⌁</div><h3>EEG windows</h3><p>19 scalp channels, 4-second windows, with a separate 50% overlap condition.</p><div class="card-stat"><strong>2,000</strong><span>samples / window</span></div></article>
+          <article class="experiment-card"><span class="card-index">03</span><div class="card-icon" aria-hidden="true">◌</div><h3>Signal features</h3><p>Welch absolute band power summarized across five predefined frequency bands.</p><div class="band-list"><span>δ</span><span>θ</span><span>α</span><span>β</span><span>γ</span></div></article>
+          <article class="experiment-card"><span class="card-index">04</span><div class="card-icon" aria-hidden="true">⊞</div><h3>Classifier</h3><p>Fixed logistic regression with class balancing and training-only feature scaling.</p><div class="card-stat"><strong>95</strong><span>features / window</span></div></article>
+          <article class="experiment-card"><span class="card-index">05</span><div class="card-icon" aria-hidden="true">⇄</div><h3>Evaluation</h3><p>Random 80/20 window split within each participant versus five-fold participant-grouped validation.</p><div class="card-stat"><strong>5</strong><span>split seeds</span></div></article>
+          <article class="experiment-card"><span class="card-index">06</span><div class="card-icon" aria-hidden="true">⤨</div><h3>Negative control</h3><p>100 fake-label permutations shuffled once per participant; grouped folds follow each shuffled label set.</p><div class="card-stat"><strong>100</strong><span>permutations</span></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap section-block findings-section" id="findings" aria-labelledby="findings-title">
+      <div class="section-heading"><p class="eyebrow">03 / VERIFIED FINDINGS</p><h2 id="findings-title">The split changes<br>the story.</h2><p class="heading-note">Balanced accuracy · participant-level predictions</p></div>
+      <div class="result-switch" role="group" aria-label="Choose evaluation explanation">
+        <button type="button" class="switch-button is-active" data-view="grouped" aria-pressed="true">Participant held out</button>
+        <button type="button" class="switch-button" data-view="segment" aria-pressed="false">Participant overlap</button>
+      </div>
+      <div class="result-panel" aria-live="polite">
+        <div class="result-explanation"><span class="result-kicker" id="result-kicker">UNSEEN PARTICIPANTS</span><h3 id="result-title">Grouped validation</h3><p id="result-copy">All windows from each test participant are kept out of training. Each participant is evaluated as someone the model has not seen.</p><p class="result-caveat" id="result-caveat">This is the primary participant-independent estimate in this dataset, not external validation.</p></div>
+        <div class="result-numbers" id="grouped-results">
+          <article class="metric-card primary-metric"><span>NON-OVERLAPPING</span><strong>80.6<small>%</small></strong><p>95% participant bootstrap CI: 70.2–89.6%</p></article>
+          <article class="metric-card primary-metric"><span>50% OVERLAP</span><strong>78.9<small>%</small></strong><p>95% participant bootstrap CI: 68.2–88.2%</p></article>
+        </div>
+        <div class="result-numbers is-hidden" id="segment-results" aria-hidden="true">
+          <article class="metric-card caution-metric"><span>NON-OVERLAPPING · 5 SEEDS</span><strong>97.2–98.6<small>%</small></strong><p>Held-out windows from participants also in training</p></article>
+          <article class="metric-card caution-metric"><span>50% OVERLAP · 5 SEEDS</span><strong>98.6<small>%</small></strong><p>Held-out windows from participants also in training</p></article>
+        </div>
+      </div>
+      <p class="estimand-note"><span aria-hidden="true">!</span> Both scores are calculated after aggregating predictions by participant. Their split designs differ: segment evaluation includes each participant in training and testing; grouped evaluation holds participants out.</p>
+      <div class="secondary-findings">
+        <div><span class="mini-label">FAKE-LABEL GROUPED MEAN</span><strong>≈49.7%</strong><p>Near chance across the 100 participant-level permutations.</p></div>
+        <div><span class="mini-label">FAKE-LABEL SEGMENT MEAN</span><strong>≈86.9% <i>/</i> 88.4%</strong><p>Non-overlap / 50% overlap. Participant overlap remains in these controls too.</p></div>
+        <div><span class="mini-label">AGE + GENDER BASELINE</span><strong>61.6%</strong><p>Grouped balanced accuracy; descriptive comparison only.</p></div>
+      </div>
+    </section>
+
+    <section class="visualizations-section" aria-labelledby="visuals-title">
+      <div class="section-wrap section-block">
+        <div class="section-heading"><p class="eyebrow">04 / FIGURES FROM THE ANALYSIS</p><h2 id="visuals-title">See the evidence.</h2><p class="heading-note">These are the saved plots from the completed analysis.</p></div>
+        <div class="figure-grid">
+          <figure class="figure-card figure-wide"><a href="assets/performance_comparison.png" target="_blank" rel="noopener noreferrer" aria-label="Open performance comparison plot at full size"><img src="assets/performance_comparison.png" alt="Saved plot comparing participant-grouped and participant-overlapping segment balanced accuracy for both window conditions, including participant bootstrap intervals for grouped results." loading="lazy"></a><figcaption><span>FIG 01 · EVALUATION COMPARISON</span><strong>Grouped scores are lower than participant-overlapping segment scores.</strong><p>Grouped intervals are participant bootstrap intervals. Segment results show five fixed split seeds and are not unseen-participant estimates.</p></figcaption></figure>
+          <figure class="figure-card"><a href="assets/fake_label_control.png" target="_blank" rel="noopener noreferrer" aria-label="Open fake-label control plot at full size"><img src="assets/fake_label_control.png" alt="Saved distributions of grouped and segment-level balanced accuracy from fake-label permutations for non-overlapping and 50%-overlapping windows." loading="lazy"></a><figcaption><span>FIG 02 · NEGATIVE CONTROL</span><strong>Fake labels behave differently under the two split designs.</strong><p>Participant-level permutations preserve the original class counts; grouped folds are rebuilt for each shuffle.</p></figcaption></figure>
+          <figure class="figure-card"><a href="assets/grouped_confusion_matrices.png" target="_blank" rel="noopener noreferrer" aria-label="Open grouped confusion matrices plot at full size"><img src="assets/grouped_confusion_matrices.png" alt="Saved grouped out-of-fold participant confusion matrices for non-overlap, 50% overlap, and the age and Gender baseline." loading="lazy"></a><figcaption><span>FIG 03 · GROUPED PREDICTIONS</span><strong>Participant-level errors, shown directly.</strong><p>Confusion matrices summarize pooled out-of-fold predictions across all 65 participants.</p></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap section-block methods-section" id="methods" aria-labelledby="methods-title">
+      <div class="section-heading"><p class="eyebrow">05 / METHODS</p><h2 id="methods-title">Fixed choices.<br>Visible constraints.</h2></div>
+      <div class="methods-layout">
+        <div class="method-steps">
+          <article class="method-step"><span>01</span><div><h3>Preprocessed derivatives</h3><p>The dataset documentation describes a 0.5–45 Hz Butterworth filter, A1–A2 rereference, ASR, ICA, and ICLabel rejection of eye/jaw components. The derivative sidecars are missing, and the exact preprocessing software version is not documented in the available files.</p></div></article>
+          <article class="method-step"><span>02</span><div><h3>Fixed windows and spectral features</h3><p>Each participant contributed 76 windows per condition. Welch power was integrated in delta (0.5–4), theta (4–8), alpha (8–13), beta (13–30), and low gamma (30–45 Hz), giving 95 log10 absolute band-power features per window.</p></div></article>
+          <article class="method-step"><span>03</span><div><h3>Locked model and validation</h3><p>L2 logistic regression (C=1, balanced class weights) used a scaler fitted only on each training split. Five-fold stratified folds were made from one row per participant, then mapped to their windows.</p></div></article>
+          <article class="method-step"><span>04</span><div><h3>Controls and uncertainty</h3><p>100 participant-level fake-label permutations used newly stratified participant folds for each shuffle. Reported 95% intervals use 2,000 stratified participant bootstrap replicates; they do not include model-refitting uncertainty.</p></div></article>
+        </div>
+        <aside class="methods-aside"><p class="eyebrow">ANALYSIS SNAPSHOT</p><dl><div><dt>Dataset</dt><dd>ds004504 · v1.0.8</dd></div><div><dt>Cohort</dt><dd>36 AD · 29 HC</dd></div><div><dt>Fixed windows</dt><dd>K = 76 / condition</dd></div><div><dt>Channels</dt><dd>19 scalp EEG</dd></div><div><dt>Feature space</dt><dd>95 values / window</dd></div><div><dt>Primary metric</dt><dd>Balanced accuracy</dd></div></dl><a class="text-link" href="https://github.com/bilaltalukder/neuroquest-2026/blob/main/research/SCIENTIFIC_RESULTS.md" target="_blank" rel="noopener noreferrer">Read the complete scientific report <span aria-hidden="true">↗</span></a></aside>
+      </div>
+    </section>
+
+    <section class="integrity-section" id="integrity" aria-labelledby="integrity-title">
+      <div class="section-wrap section-block">
+        <div class="section-heading"><p class="eyebrow">06 / LIMITATIONS &amp; SCIENTIFIC INTEGRITY</p><h2 id="integrity-title">What these results<br>do not establish.</h2></div>
+        <div class="limits-grid">
+          <article><span class="limit-mark">01</span><h3>Not for diagnosis</h3><p>This is a computational methods demonstration, not a diagnostic tool or medical assessment.</p></article>
+          <article><span class="limit-mark">02</span><h3>One dataset, 65 people</h3><p>One public dataset and one recording per participant. There is no independent external validation cohort.</p></article>
+          <article><span class="limit-mark">03</span><h3>Units remain uncertain</h3><p>MNE presents values in volts, but missing derivative JSON and channels.tsv files prevent independent verification of original units or physical calibration.</p></article>
+          <article><span class="limit-mark">04</span><h3>Window duration differs</h3><p>The selected blocks cover 304 seconds without overlap and 154 seconds with 50% overlap. Differences cannot be attributed solely to overlap.</p></article>
+          <article><span class="limit-mark">05</span><h3>Segment split is not unseen-person testing</h3><p>Every participant appears in segment-split training and testing. Those high scores do not demonstrate generalization to unseen participants or prove a biological fingerprint.</p></article>
+          <article><span class="limit-mark">06</span><h3>No paired baseline claim</h3><p>EEG and age/Gender have separate descriptive estimates. No paired interval for their difference was calculated, so superiority is not established.</p></article>
+        </div>
+        <p class="integrity-note"><span aria-hidden="true">↳</span> Balanced accuracy is reported at the participant level throughout. The segment split changes which participants appear in training, not the unit used to calculate the displayed score.</p>
+      </div>
+    </section>
+
+    <section class="section-wrap section-block references-section" aria-labelledby="references-title">
+      <div class="section-heading"><p class="eyebrow">07 / SOURCES</p><h2 id="references-title">References &amp; data</h2></div>
+      <ol class="references-list">
+        <li><span>01</span><div><strong>OpenNeuro ds004504, version 1.0.8.</strong><p>Dataset files, derivatives, and version information.</p></div><a href="https://openneuro.org/datasets/ds004504/versions/1.0.8" target="_blank" rel="noopener noreferrer">Open dataset ↗</a></li>
+        <li><span>02</span><div><strong>Miltiadous et al. (2023). A Dataset of Scalp EEG Recordings of Alzheimer’s Disease, Frontotemporal Dementia and Healthy Subjects from Routine EEG.</strong><p>Data, 8(6), 95. Dataset description and source-reported preprocessing.</p></div><a href="https://doi.org/10.3390/data8060095" target="_blank" rel="noopener noreferrer">DOI ↗</a></li>
+        <li><span>03</span><div><strong>Brookshire et al. (2024). “Data leakage in deep learning studies of translational EEG.” Frontiers in Neuroscience, 18, 1373515.</strong><p>Reference on EEG segment-versus-subject holdout and leakage risk, as cited in the analysis plan.</p></div><a href="https://doi.org/10.3389/fnins.2024.1373515" target="_blank" rel="noopener noreferrer">DOI ↗</a></li>
+        <li><span>04</span><div><strong>MNE-Python: EEGLAB reader.</strong><p>Reader documentation for EEGLAB data and companion files.</p></div><a href="https://mne.tools/stable/generated/mne.io.read_raw_eeglab.html" target="_blank" rel="noopener noreferrer">Docs ↗</a></li>
+        <li><span>05</span><div><strong>scikit-learn: StratifiedKFold.</strong><p>API reference for stratified participant-fold construction.</p></div><a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html" target="_blank" rel="noopener noreferrer">Docs ↗</a></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-wrap footer-main"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Honest<span class="brand-light">Brainwaves</span></span></a><p>A computational neuroscience research audit.<br>Built to make evaluation choices visible.</p><a class="footer-repo" href="https://github.com/bilaltalukder/neuroquest-2026" target="_blank" rel="noopener noreferrer">View the GitHub repository <span aria-hidden="true">↗</span></a></div>
+    <div class="section-wrap footer-bottom"><span>NEUROQUEST 2026</span><span>AI assistance used in implementation; disclosed for transparent review.</span><a href="#top">Back to top ↑</a></div>
+  </footer>
+</body>
+</html>
