@@ -1,4 +1,4 @@
-# NeuroQuest 2026 — Agent Instructions
+# NeuroQuest 2026: Agent Instructions
 
 ## Project Goal
 Build an original, scientifically accurate, innovative neuroscience
