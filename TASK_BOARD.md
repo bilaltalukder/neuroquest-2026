@@ -1,4 +1,4 @@
-# NeuroQuest 2026 — Task Board
+# NeuroQuest 2026: Task Board
 
 ## Project Status
 Current phase: Research and project selection
